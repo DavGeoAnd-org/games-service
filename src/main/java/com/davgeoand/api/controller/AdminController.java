@@ -17,7 +17,7 @@ import static io.javalin.apibuilder.ApiBuilder.get;
 public class AdminController {
     private final static AdminService adminService = new AdminService();
 
-    public static @NotNull EndpointGroup getAdminEndpoints() {
+    public static @NotNull EndpointGroup endpoints() {
         return () -> {
             get("health", AdminController::health);
             get("metrics", AdminController::metrics);

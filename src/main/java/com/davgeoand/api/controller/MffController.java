@@ -21,7 +21,7 @@ import static io.javalin.apibuilder.ApiBuilder.*;
 public class MffController {
     public final static MffService mffService = new MffService();
 
-    public static @NotNull EndpointGroup getMffEndpoints() {
+    public static @NotNull EndpointGroup endpoints() {
         return () -> {
             path("characters", () -> {
                 get(MffController::allCharacters);

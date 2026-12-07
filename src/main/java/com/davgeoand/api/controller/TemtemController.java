@@ -18,7 +18,7 @@ import static io.javalin.apibuilder.ApiBuilder.*;
 public class TemtemController {
     public final static TemtemService temtemService = new TemtemService();
 
-    public static @NotNull EndpointGroup getTemtemEndpoints() {
+    public static @NotNull EndpointGroup endpoints() {
         return () -> {
             path("temtems", () -> {
                 get(TemtemController::allTemtems);
