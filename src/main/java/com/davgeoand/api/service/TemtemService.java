@@ -1,9 +1,7 @@
 package com.davgeoand.api.service;
 
 import com.davgeoand.api.data.TemtemDB;
-import com.davgeoand.api.exception.TemtemException.MissingBattleException;
-import com.davgeoand.api.exception.TemtemException.MissingTechniqueException;
-import com.davgeoand.api.exception.TemtemException.MissingTemtemException;
+import com.davgeoand.api.exception.ServiceException;
 import com.davgeoand.api.model.temtem.Technique;
 import com.davgeoand.api.model.temtem.Temtem;
 import com.davgeoand.api.model.temtem.TemtemDetail;
@@ -49,7 +47,7 @@ public class TemtemService {
 
     public Temtem temtem(String id) {
         log.debug("id - {}", id);
-        return temtemDB.temtem(id).orElseThrow(() -> new MissingTemtemException(id));
+        return temtemDB.temtem(id).orElseThrow(() -> new ServiceException.IdNotExistException(id));
     }
 
     public TemtemDetail temtemDetail(String id) {
@@ -76,7 +74,7 @@ public class TemtemService {
 
     public Technique technique(String id) {
         log.debug("id - {}", id);
-        return temtemDB.technique(id).orElseThrow(() -> new MissingTechniqueException(id));
+        return temtemDB.technique(id).orElseThrow(() -> new ServiceException.IdNotExistException(id));
     }
 
     public BattleDetail battleDetail(String id) {
@@ -87,7 +85,7 @@ public class TemtemService {
 
     public Battle battle(String id) {
         log.debug("id - {}", id);
-        return temtemDB.battle(id).orElseThrow(() -> new MissingBattleException(id));
+        return temtemDB.battle(id).orElseThrow(() -> new ServiceException.IdNotExistException(id));
     }
 
     public TeamSetup teamSetup(String id) {

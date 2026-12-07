@@ -1,7 +1,7 @@
 package com.davgeoand.api.service;
 
 import com.davgeoand.api.data.MffDB;
-import com.davgeoand.api.exception.MffException;
+import com.davgeoand.api.exception.ServiceException;
 import com.davgeoand.api.model.mff.Character;
 import com.davgeoand.api.model.mff.CharacterUpdate;
 import com.davgeoand.api.model.mff.Shadowland;
@@ -35,7 +35,8 @@ public class MffService {
         List<Character> characters = allCharacters();
         List<Character> damageSorted = characters.stream().sorted(Comparator.comparingInt(c -> Math.max(c.getBurn(), Math.max(c.getParalyze(), c.getSilence())))).toList();
         List<Character> infiniteSorted = damageSorted.stream().sorted(Comparator.comparingInt(Character::getInfinite)).toList();
-        return characters.stream().sorted(Comparator.comparingDouble(c -> (double) (damageSorted.indexOf(c) + infiniteSorted.indexOf(c)) / 2)).toList();
+        characters.sort(Comparator.comparing(Character::getDispatch).thenComparingDouble(c -> (double) (damageSorted.indexOf(c) + infiniteSorted.indexOf(c)) / 2));
+        return characters;
     }
 
     public RecordId addCharacter(Character character) {
@@ -44,12 +45,11 @@ public class MffService {
         return mffDB.addCharacter(character).getId();
     }
 
-    @SneakyThrows
     public void updateCharacter(String id, Character character) {
         log.debug("id: {}", id);
         log.debug("character: {}", character);
         if (!id.equals(character.getId().getId().getString())) {
-            throw new MffException.IdMismatchException("Id provided does not match character's id");
+            throw new ServiceException.IdMismatchException("Id provided does not match character's id");
         }
         fieldsToUppercase(character);
         Character existingCharacter = character(id);
@@ -61,10 +61,9 @@ public class MffService {
             ServiceEventHandler.addEvent(new CharacterUpdate(character.getId(), updateMap));
     }
 
-    @SneakyThrows
     private Character character(String id) {
         log.debug("id: {}", id);
-        return mffDB.character(id).orElseThrow(() -> new MffException.MissingCharacterException(id));
+        return mffDB.character(id).orElseThrow(() -> new ServiceException.IdNotExistException(id));
     }
 
     private void fieldsToUppercase(Character character) {
@@ -102,7 +101,7 @@ public class MffService {
     @SneakyThrows
     public Shadowland shadowland(long id) {
         log.debug("id: {}", id);
-        return mffDB.shadowland(id).orElseThrow(() -> new MffException.MissingShadowlandException(id));
+        return mffDB.shadowland(id).orElseThrow(() -> new ServiceException.IdNotExistException(id));
     }
 
     public void finishShadowland(long id) {

@@ -2,9 +2,9 @@ package com.davgeoand.api;
 
 import com.davgeoand.api.controller.AdminController;
 import com.davgeoand.api.controller.MffController;
+import com.davgeoand.api.controller.PalworldController;
 import com.davgeoand.api.controller.TemtemController;
-import com.davgeoand.api.exception.MffException;
-import com.davgeoand.api.exception.TemtemException;
+import com.davgeoand.api.exception.ServiceException;
 import com.davgeoand.api.monitor.event.ServiceEventHandler;
 import com.davgeoand.api.monitor.metric.ServiceMeterRegistry;
 import com.surrealdb.SurrealException;
@@ -47,17 +47,12 @@ public class JavalinService {
             context.result(e.getMessage());
             context.status(HttpStatus.INTERNAL_SERVER_ERROR);
         });
-        javalinConfig.routes.exception(TemtemException.MissingException.class, (e, context) -> {
+        javalinConfig.routes.exception(ServiceException.IdNotExistException.class, (e, context) -> {
             log.warn(e.getMessage());
             context.result(e.getMessage());
             context.status(HttpStatus.NOT_FOUND);
         });
-        javalinConfig.routes.exception(MffException.MissingException.class, (e, context) -> {
-            log.warn(e.getMessage());
-            context.result(e.getMessage());
-            context.status(HttpStatus.NOT_FOUND);
-        });
-        javalinConfig.routes.exception(MffException.MismatchException.class, (e, context) -> {
+        javalinConfig.routes.exception(ServiceException.IdMismatchException.class, (e, context) -> {
             log.warn(e.getMessage());
             context.result(e.getMessage());
             context.status(HttpStatus.BAD_REQUEST);
@@ -81,9 +76,10 @@ public class JavalinService {
     private EndpointGroup routes() {
         log.info("Adding routes");
         return () -> {
-            path("admin", AdminController.getAdminEndpoints());
-            path("mff", MffController.getMffEndpoints());
-            path("temtem", TemtemController.getTemtemEndpoints());
+            path("admin", AdminController.endpoints());
+            path("mff", MffController.endpoints());
+            path("palworld", PalworldController.endpoints());
+            path("temtem", TemtemController.endpoints());
         };
     }
 
